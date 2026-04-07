@@ -1,636 +1,426 @@
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Float, MeshTransmissionMaterial, MeshReflectorMaterial, ContactShadows, Lightformer } from '@react-three/drei';
+import { Environment, Float, MeshTransmissionMaterial, Html, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 
-// Titanium Implant (the screw that goes into the bone) - Ultra Realistic
+// Titanium Implant - Blue-tinted metallic finish like reference image
 function TitaniumImplant({ position }: { position: [number, number, number] }) {
   const meshRef = useRef<THREE.Group>(null);
 
-  // Create ultra-detailed thread geometry using lathe with micro-roughness
+  // Create detailed thread geometry
   const threadGeometry = useMemo(() => {
     const points: THREE.Vector2[] = [];
-    const segments = 200; // Higher resolution
-    const height = 2.8;
-    const baseRadius = 0.22;
-    const tipRadius = 0.06;
-    const threadDepth = 0.04;
-    const threadCount = 16;
+    const segments = 180;
+    const height = 2.4;
+    const baseRadius = 0.2;
+    const tipRadius = 0.05;
+    const threadDepth = 0.035;
+    const threadCount = 14;
 
     for (let i = 0; i <= segments; i++) {
       const t = i / segments;
       const y = -t * height;
       
-      // More realistic taper curve
-      const taperFactor = Math.pow(t, 0.85);
+      const taperFactor = Math.pow(t, 0.9);
       const taperRadius = baseRadius - (baseRadius - tipRadius) * taperFactor;
-      
-      // V-thread profile (more realistic than sine)
-      const threadPhase = (t * threadCount * Math.PI * 2) % (Math.PI * 2);
-      const sawtoothWave = Math.abs((threadPhase / Math.PI) % 2 - 1) * 2 - 1;
-      const threadOffset = sawtoothWave * threadDepth * (1 - t * 0.6);
-      
-      // Add micro surface variation for realism
-      const microVariation = (Math.sin(t * 150) * 0.002 + Math.sin(t * 89) * 0.001) * (1 - t);
-      
-      points.push(new THREE.Vector2(taperRadius + threadOffset + microVariation, y));
-    }
-
-    return new THREE.LatheGeometry(points, 96);
-  }, []);
-
-  // Machined collar with precision finish
-  const collarGeometry = useMemo(() => {
-    const points: THREE.Vector2[] = [
-      new THREE.Vector2(0.26, 0.18),
-      new THREE.Vector2(0.265, 0.16),
-      new THREE.Vector2(0.265, 0.04),
-      new THREE.Vector2(0.26, 0.02),
-      new THREE.Vector2(0.24, 0.01),
-      new THREE.Vector2(0.22, 0),
-    ];
-    return new THREE.LatheGeometry(points, 96);
-  }, []);
-
-  // Internal hex connection with chamfer
-  const hexGeometry = useMemo(() => {
-    const shape = new THREE.Shape();
-    const hexRadius = 0.13;
-    for (let i = 0; i < 6; i++) {
-      const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
-      const x = Math.cos(angle) * hexRadius;
-      const z = Math.sin(angle) * hexRadius;
-      if (i === 0) shape.moveTo(x, z);
-      else shape.lineTo(x, z);
-    }
-    shape.closePath();
-    
-    const extrudeSettings = { depth: 0.25, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.01, bevelSegments: 3 };
-    return new THREE.ExtrudeGeometry(shape, extrudeSettings);
-  }, []);
-
-  // Platform anti-rotation grooves
-  const platformGrooves = useMemo(() => {
-    const grooves: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < 6; i++) {
-      const angle = (i / 6) * Math.PI * 2;
-      const geo = new THREE.BoxGeometry(0.02, 0.08, 0.04);
-      geo.translate(Math.cos(angle) * 0.2, 0.22, Math.sin(angle) * 0.2);
-      geo.rotateY(angle);
-      grooves.push(geo);
-    }
-    return grooves;
-  }, []);
-
-  return (
-    <group ref={meshRef} position={position}>
-      {/* Main threaded body - Grade 5 Titanium (Ti-6Al-4V) */}
-      <mesh geometry={threadGeometry} castShadow receiveShadow>
-        <meshPhysicalMaterial
-          color="#8b9299"
-          metalness={1}
-          roughness={0.25}
-          envMapIntensity={2}
-          clearcoat={0.1}
-          clearcoatRoughness={0.4}
-          reflectivity={0.9}
-        />
-      </mesh>
-      
-      {/* Polished machined collar */}
-      <mesh geometry={collarGeometry} castShadow receiveShadow>
-        <meshPhysicalMaterial
-          color="#c4ccd4"
-          metalness={1}
-          roughness={0.08}
-          envMapIntensity={3}
-          clearcoat={0.3}
-          clearcoatRoughness={0.15}
-          reflectivity={1}
-        />
-      </mesh>
-      
-      {/* Platform grooves for anti-rotation */}
-      {platformGrooves.map((geo, i) => (
-        <mesh key={i} geometry={geo}>
-          <meshPhysicalMaterial
-            color="#5a6066"
-            metalness={0.9}
-            roughness={0.5}
-          />
-        </mesh>
-      ))}
-      
-      {/* Internal hex connection (dark machined surface) */}
-      <mesh geometry={hexGeometry} position={[0, 0.18, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <meshPhysicalMaterial 
-          color="#1a1f24" 
-          metalness={0.7} 
-          roughness={0.6}
-          envMapIntensity={0.5}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-// Gold/Titanium Abutment (connector piece) - Premium UCLA Style
-function GoldAbutment({ position }: { position: [number, number, number] }) {
-  const meshRef = useRef<THREE.Group>(null);
-
-  // Anatomically shaped preparation with emergence profile
-  const abutmentGeometry = useMemo(() => {
-    const points: THREE.Vector2[] = [];
-    const segments = 80;
-    
-    // Create smooth emergence profile curve
-    for (let i = 0; i <= segments; i++) {
-      const t = i / segments;
-      const y = t * 0.9;
-      
-      // Custom profile: narrow at base, expands for emergence, then tapers for margin
-      let radius;
-      if (t < 0.15) {
-        // Connection part (narrow)
-        radius = 0.1 + t * 0.4;
-      } else if (t < 0.5) {
-        // Emergence profile (gradual expansion)
-        const localT = (t - 0.15) / 0.35;
-        radius = 0.16 + Math.sin(localT * Math.PI * 0.5) * 0.1;
-      } else if (t < 0.85) {
-        // Body (slight taper)
-        const localT = (t - 0.5) / 0.35;
-        radius = 0.26 - localT * 0.04;
-      } else {
-        // Chamfer for margin
-        const localT = (t - 0.85) / 0.15;
-        radius = 0.22 - localT * 0.04;
-      }
-      
-      points.push(new THREE.Vector2(radius, y));
-    }
-    
-    return new THREE.LatheGeometry(points, 96);
-  }, []);
-
-  // Precise hex base connection
-  const baseGeometry = useMemo(() => {
-    const points: THREE.Vector2[] = [
-      new THREE.Vector2(0.1, 0),
-      new THREE.Vector2(0.11, -0.02),
-      new THREE.Vector2(0.11, -0.32),
-      new THREE.Vector2(0.1, -0.35),
-      new THREE.Vector2(0.08, -0.42),
-    ];
-    return new THREE.LatheGeometry(points, 96);
-  }, []);
-
-  // Hex connection feature
-  const hexFeature = useMemo(() => {
-    const shape = new THREE.Shape();
-    const hexRadius = 0.08;
-    for (let i = 0; i < 6; i++) {
-      const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
-      const x = Math.cos(angle) * hexRadius;
-      const z = Math.sin(angle) * hexRadius;
-      if (i === 0) shape.moveTo(x, z);
-      else shape.lineTo(x, z);
-    }
-    shape.closePath();
-    return new THREE.ExtrudeGeometry(shape, { depth: 0.15, bevelEnabled: false });
-  }, []);
-
-  return (
-    <group ref={meshRef} position={position}>
-      {/* Main abutment body - High Noble Gold Alloy */}
-      <mesh geometry={abutmentGeometry} castShadow receiveShadow>
-        <meshPhysicalMaterial
-          color="#e8c547"
-          metalness={1}
-          roughness={0.18}
-          envMapIntensity={3}
-          clearcoat={0.2}
-          clearcoatRoughness={0.3}
-          reflectivity={1}
-          sheen={0.3}
-          sheenRoughness={0.25}
-          sheenColor="#ffd700"
-        />
-      </mesh>
-      
-      {/* Lower connection part - machined finish */}
-      <mesh geometry={baseGeometry} castShadow receiveShadow>
-        <meshPhysicalMaterial
-          color="#c4a832"
-          metalness={1}
-          roughness={0.12}
-          envMapIntensity={2.5}
-          clearcoat={0.15}
-        />
-      </mesh>
-
-      {/* Hex feature for anti-rotation */}
-      <mesh geometry={hexFeature} position={[0, -0.35, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <meshPhysicalMaterial
-          color="#b8982c"
-          metalness={1}
-          roughness={0.2}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-// Prosthetic Retention Screw - Precision Machined
-function TinyScrew({ position }: { position: [number, number, number] }) {
-  const meshRef = useRef<THREE.Group>(null);
-
-  // Dome head with precision finish
-  const screwHeadGeometry = useMemo(() => {
-    const points: THREE.Vector2[] = [];
-    const segments = 30;
-    
-    for (let i = 0; i <= segments; i++) {
-      const t = i / segments;
-      const angle = t * Math.PI * 0.4; // Partial dome
-      const radius = Math.sin(angle) * 0.065;
-      const y = Math.cos(angle) * 0.04;
-      points.push(new THREE.Vector2(radius, y));
-    }
-    points.push(new THREE.Vector2(0.065, -0.01));
-    
-    return new THREE.LatheGeometry(points, 48);
-  }, []);
-
-  // Ultra-fine thread geometry
-  const screwBodyGeometry = useMemo(() => {
-    const points: THREE.Vector2[] = [];
-    const segments = 100;
-    const height = 0.65;
-    const radius = 0.032;
-    const threadDepth = 0.006;
-    const threadCount = 20;
-
-    for (let i = 0; i <= segments; i++) {
-      const t = i / segments;
-      const y = -t * height;
       
       // Sharp V-thread profile
       const threadPhase = (t * threadCount * Math.PI * 2) % (Math.PI * 2);
-      const vThread = Math.abs((threadPhase / Math.PI) - 1);
-      const threadOffset = vThread * threadDepth * (1 - t * 0.3);
+      const sawtoothWave = Math.abs((threadPhase / Math.PI) % 2 - 1) * 2 - 1;
+      const threadOffset = sawtoothWave * threadDepth * (1 - t * 0.5);
       
-      points.push(new THREE.Vector2(radius + threadOffset, y));
+      points.push(new THREE.Vector2(taperRadius + threadOffset, y));
     }
-    // Sharp point
-    points.push(new THREE.Vector2(0.008, -height - 0.015));
-    points.push(new THREE.Vector2(0, -height - 0.02));
 
-    return new THREE.LatheGeometry(points, 48);
+    return new THREE.LatheGeometry(points, 72);
   }, []);
 
-  // Hex socket recess
-  const hexSocket = useMemo(() => {
-    const shape = new THREE.Shape();
-    const hexRadius = 0.028;
-    for (let i = 0; i < 6; i++) {
-      const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
-      const x = Math.cos(angle) * hexRadius;
-      const z = Math.sin(angle) * hexRadius;
-      if (i === 0) shape.moveTo(x, z);
-      else shape.lineTo(x, z);
-    }
-    shape.closePath();
-    return new THREE.ExtrudeGeometry(shape, { depth: 0.025, bevelEnabled: false });
+  // Collar/Platform
+  const collarGeometry = useMemo(() => {
+    const points: THREE.Vector2[] = [
+      new THREE.Vector2(0.24, 0.12),
+      new THREE.Vector2(0.24, 0.02),
+      new THREE.Vector2(0.2, 0),
+    ];
+    return new THREE.LatheGeometry(points, 72);
   }, []);
 
   return (
     <group ref={meshRef} position={position}>
-      {/* Dome screw head - mirror polished titanium */}
-      <mesh geometry={screwHeadGeometry} position={[0, 0.01, 0]} castShadow>
+      {/* Main threaded body - Titanium with blue ambient reflection */}
+      <mesh geometry={threadGeometry} castShadow receiveShadow>
         <meshPhysicalMaterial
-          color="#e8ecf0"
+          color="#7a8595"
           metalness={1}
-          roughness={0.03}
-          envMapIntensity={4}
-          clearcoat={0.8}
-          clearcoatRoughness={0.05}
-          reflectivity={1}
+          roughness={0.2}
+          envMapIntensity={2.5}
+          clearcoat={0.2}
+          clearcoatRoughness={0.3}
         />
       </mesh>
       
-      {/* Hex socket (dark interior) */}
-      <mesh geometry={hexSocket} position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <meshPhysicalMaterial 
-          color="#0f1419" 
-          metalness={0.6} 
-          roughness={0.7}
-        />
-      </mesh>
-      
-      {/* Threaded body - matte finish titanium */}
-      <mesh geometry={screwBodyGeometry} castShadow>
+      {/* Polished collar */}
+      <mesh geometry={collarGeometry} castShadow receiveShadow>
         <meshPhysicalMaterial
-          color="#d5dce3"
+          color="#8a9aaa"
           metalness={1}
-          roughness={0.15}
-          envMapIntensity={2}
-          clearcoat={0.05}
+          roughness={0.1}
+          envMapIntensity={3}
+          clearcoat={0.4}
+          clearcoatRoughness={0.1}
         />
       </mesh>
     </group>
   );
 }
 
-// Porcelain Crown - Multilayer Zirconia with Natural Translucency
+// Dark Metallic Abutment (like in the reference image)
+function MetallicAbutment({ position }: { position: [number, number, number] }) {
+  const meshRef = useRef<THREE.Group>(null);
+
+  // Simple cylindrical abutment like reference
+  const abutmentGeometry = useMemo(() => {
+    const points: THREE.Vector2[] = [
+      new THREE.Vector2(0.18, 0.5),
+      new THREE.Vector2(0.2, 0.45),
+      new THREE.Vector2(0.22, 0.35),
+      new THREE.Vector2(0.22, 0.15),
+      new THREE.Vector2(0.18, 0.05),
+      new THREE.Vector2(0.14, 0),
+    ];
+    return new THREE.LatheGeometry(points, 72);
+  }, []);
+
+  // Lower connection
+  const baseGeometry = useMemo(() => {
+    const points: THREE.Vector2[] = [
+      new THREE.Vector2(0.14, 0),
+      new THREE.Vector2(0.14, -0.2),
+      new THREE.Vector2(0.1, -0.3),
+    ];
+    return new THREE.LatheGeometry(points, 72);
+  }, []);
+
+  return (
+    <group ref={meshRef} position={position}>
+      {/* Main body - Dark chrome/titanium */}
+      <mesh geometry={abutmentGeometry} castShadow receiveShadow>
+        <meshPhysicalMaterial
+          color="#3a4555"
+          metalness={1}
+          roughness={0.15}
+          envMapIntensity={3}
+          clearcoat={0.5}
+          clearcoatRoughness={0.1}
+        />
+      </mesh>
+      
+      {/* Lower part */}
+      <mesh geometry={baseGeometry} castShadow receiveShadow>
+        <meshPhysicalMaterial
+          color="#2a3545"
+          metalness={1}
+          roughness={0.2}
+          envMapIntensity={2.5}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+// Porcelain Crown - White glossy ceramic like reference
 function PorcelainCrown({ position }: { position: [number, number, number] }) {
   const meshRef = useRef<THREE.Group>(null);
 
-  // Anatomically accurate premolar crown shape
+  // Realistic molar crown shape
   const crownGeometry = useMemo(() => {
     const points: THREE.Vector2[] = [];
-    const segments = 60;
+    const segments = 50;
     
     for (let i = 0; i <= segments; i++) {
       const t = i / segments;
-      const y = t * 1.05;
-      
-      let radius;
-      if (t < 0.08) {
-        // Margin area (precise fit)
-        radius = 0.18 + t * 0.8;
-      } else if (t < 0.35) {
-        // Cervical area (emergence)
-        const localT = (t - 0.08) / 0.27;
-        radius = 0.244 + Math.sin(localT * Math.PI * 0.5) * 0.09;
-      } else if (t < 0.7) {
-        // Body (widest part with anatomical bulge)
-        const localT = (t - 0.35) / 0.35;
-        const bulge = Math.sin(localT * Math.PI) * 0.02;
-        radius = 0.334 + bulge - localT * 0.01;
-      } else if (t < 0.9) {
-        // Cusp transition
-        const localT = (t - 0.7) / 0.2;
-        radius = 0.32 - localT * 0.1;
-      } else {
-        // Cusp tip (rounded)
-        const localT = (t - 0.9) / 0.1;
-        radius = 0.22 * Math.cos(localT * Math.PI * 0.5);
-      }
-      
-      // Add subtle surface texture
-      const texture = Math.sin(t * 40) * 0.003 + Math.sin(t * 67) * 0.002;
-      
-      points.push(new THREE.Vector2(Math.max(0, radius + texture), y));
-    }
-    
-    return new THREE.LatheGeometry(points, 96);
-  }, []);
-
-  // Dentin core layer
-  const dentinGeometry = useMemo(() => {
-    const points: THREE.Vector2[] = [];
-    const segments = 40;
-    
-    for (let i = 0; i <= segments; i++) {
-      const t = i / segments;
-      const y = t * 0.85 + 0.05;
+      const y = t * 1.1;
       
       let radius;
       if (t < 0.1) {
-        radius = 0.05 + t * 1.3;
+        // Base margin
+        radius = 0.2 + t * 1.2;
+      } else if (t < 0.4) {
+        // Cervical bulge
+        const localT = (t - 0.1) / 0.3;
+        radius = 0.32 + Math.sin(localT * Math.PI * 0.5) * 0.08;
       } else if (t < 0.7) {
-        const localT = (t - 0.1) / 0.6;
-        radius = 0.18 + Math.sin(localT * Math.PI * 0.6) * 0.08;
+        // Body
+        const localT = (t - 0.4) / 0.3;
+        radius = 0.4 - localT * 0.05;
+      } else if (t < 0.9) {
+        // Cusp area
+        const localT = (t - 0.7) / 0.2;
+        radius = 0.35 - localT * 0.1;
       } else {
-        const localT = (t - 0.7) / 0.3;
-        radius = 0.24 - localT * 0.15;
+        // Top rounded
+        const localT = (t - 0.9) / 0.1;
+        radius = 0.25 * Math.cos(localT * Math.PI * 0.5);
       }
       
       points.push(new THREE.Vector2(Math.max(0, radius), y));
     }
     
-    return new THREE.LatheGeometry(points, 64);
-  }, []);
-
-  // Inner cavity for abutment fit
-  const cavityGeometry = useMemo(() => {
-    const points: THREE.Vector2[] = [
-      new THREE.Vector2(0.05, 0),
-      new THREE.Vector2(0.16, 0.02),
-      new THREE.Vector2(0.2, 0.08),
-      new THREE.Vector2(0.21, 0.25),
-      new THREE.Vector2(0.19, 0.4),
-      new THREE.Vector2(0.15, 0.5),
-    ];
-    return new THREE.LatheGeometry(points, 48);
+    return new THREE.LatheGeometry(points, 72);
   }, []);
 
   return (
     <group ref={meshRef} position={position}>
-      {/* Outer enamel layer - High translucency zirconia */}
+      {/* Outer enamel - High gloss white ceramic */}
       <mesh geometry={crownGeometry} castShadow receiveShadow>
         <MeshTransmissionMaterial
-          color="#faf8f5"
-          thickness={0.5}
-          roughness={0.12}
-          transmission={0.35}
-          ior={1.52}
-          chromaticAberration={0.01}
-          anisotropy={0.05}
+          color="#f8f6f2"
+          thickness={0.6}
+          roughness={0.08}
+          transmission={0.3}
+          ior={1.5}
+          chromaticAberration={0.015}
+          anisotropy={0.1}
           distortion={0}
           distortionScale={0}
           temporalDistortion={0}
           backside={false}
-          attenuationDistance={0.8}
-          attenuationColor="#f5ebe0"
-        />
-      </mesh>
-      
-      {/* Dentin layer - warmer, more opaque */}
-      <mesh geometry={dentinGeometry}>
-        <meshPhysicalMaterial
-          color="#f0e6d3"
-          roughness={0.35}
-          metalness={0}
-          transparent
-          opacity={0.85}
-          transmission={0.1}
-          thickness={0.3}
-          envMapIntensity={0.5}
-        />
-      </mesh>
-      
-      {/* Inner cavity - cement space */}
-      <mesh geometry={cavityGeometry}>
-        <meshStandardMaterial
-          color="#e8dfd0"
-          roughness={0.6}
-          metalness={0}
-          side={THREE.BackSide}
+          attenuationDistance={1}
+          attenuationColor="#f0e8e0"
         />
       </mesh>
     </group>
   );
 }
 
-// Animated implant assembly
+// Annotation Circle Component
+function AnnotationCircle({ 
+  position, 
+  label, 
+  side = 'right' 
+}: { 
+  position: [number, number, number]; 
+  label: string; 
+  side?: 'left' | 'right';
+}) {
+  return (
+    <group position={position}>
+      {/* Animated ring */}
+      <mesh rotation={[0, 0, 0]}>
+        <ringGeometry args={[0.12, 0.15, 32]} />
+        <meshBasicMaterial color="#4da8da" transparent opacity={0.9} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Center dot */}
+      <mesh>
+        <circleGeometry args={[0.03, 16]} />
+        <meshBasicMaterial color="#4da8da" />
+      </mesh>
+      {/* Label */}
+      <Html
+        position={[side === 'right' ? 0.8 : -0.8, 0, 0]}
+        center
+        style={{
+          color: 'white',
+          fontSize: '12px',
+          fontWeight: '400',
+          whiteSpace: 'nowrap',
+          textShadow: '0 2px 8px rgba(0,0,0,0.5)',
+          letterSpacing: '0.5px',
+          fontFamily: 'system-ui, -apple-system, sans-serif',
+        }}
+      >
+        {label}
+      </Html>
+    </group>
+  );
+}
+
+// Grid background
+function GridBackground() {
+  const gridRef = useRef<THREE.Group>(null);
+  
+  const gridLines = useMemo(() => {
+    const lines: JSX.Element[] = [];
+    const spacing = 0.8;
+    const count = 15;
+    const halfSize = (count * spacing) / 2;
+    
+    // Vertical lines
+    for (let i = 0; i <= count; i++) {
+      const x = i * spacing - halfSize;
+      lines.push(
+        <line key={`v-${i}`}>
+          <bufferGeometry>
+            <bufferAttribute
+              attach="attributes-position"
+              count={2}
+              array={new Float32Array([x, -halfSize, -2, x, halfSize, -2])}
+              itemSize={3}
+            />
+          </bufferGeometry>
+          <lineBasicMaterial color="#1a3a5c" transparent opacity={0.4} />
+        </line>
+      );
+    }
+    
+    // Horizontal lines
+    for (let i = 0; i <= count; i++) {
+      const y = i * spacing - halfSize;
+      lines.push(
+        <line key={`h-${i}`}>
+          <bufferGeometry>
+            <bufferAttribute
+              attach="attributes-position"
+              count={2}
+              array={new Float32Array([-halfSize, y, -2, halfSize, y, -2])}
+              itemSize={3}
+            />
+          </bufferGeometry>
+          <lineBasicMaterial color="#1a3a5c" transparent opacity={0.4} />
+        </line>
+      );
+    }
+    
+    return lines;
+  }, []);
+
+  return <group ref={gridRef}>{gridLines}</group>;
+}
+
+// Assembled implant with tilt like reference image
 function ImplantAssembly3D({ scrollProgress }: { scrollProgress: number }) {
   const groupRef = useRef<THREE.Group>(null);
 
   // Calculate positions based on scroll
   const implantY = 0;
-  const abutmentY = scrollProgress < 0.35 ? 2 : 0.15 + (1 - Math.min(1, (scrollProgress - 0.1) / 0.25)) * 1.5;
-  const screwY = scrollProgress < 0.65 ? 3 : 0.85 + (1 - Math.min(1, (scrollProgress - 0.35) / 0.3)) * 2;
-  const crownY = scrollProgress < 0.95 ? 4 : 0.95 + (1 - Math.min(1, (scrollProgress - 0.65) / 0.3)) * 2.5;
+  const abutmentY = scrollProgress < 0.35 ? 2 : 0.1 + (1 - Math.min(1, (scrollProgress - 0.1) / 0.25)) * 1.5;
+  const crownY = scrollProgress < 0.65 ? 3.5 : 0.55 + (1 - Math.min(1, (scrollProgress - 0.35) / 0.3)) * 2.5;
   
-  const crownRotation = scrollProgress < 0.65 ? -0.3 : -0.3 + Math.min(1, (scrollProgress - 0.65) / 0.3) * 0.3;
+  const isAssembled = scrollProgress > 0.9;
 
-  // Gentle rotation
+  // Subtle continuous rotation
   useFrame((state) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.3) * 0.15;
+      groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.2) * 0.1;
     }
   });
 
   return (
-    <group ref={groupRef} scale={1.2}>
-      {/* Titanium Implant - always at base */}
+    <group ref={groupRef} rotation={[0.15, -0.2, 0.1]} position={[0.3, -0.8, 0]} scale={1.3}>
+      {/* Titanium Implant */}
       <TitaniumImplant position={[0, implantY, 0]} />
       
-      {/* Gold Abutment */}
-      <GoldAbutment position={[0, abutmentY, 0]} />
-      
-      {/* Tiny Screw */}
-      <TinyScrew position={[0, screwY, 0]} />
+      {/* Metallic Abutment */}
+      <MetallicAbutment position={[0, abutmentY, 0]} />
       
       {/* Porcelain Crown */}
-      <group position={[0, crownY, 0]} rotation={[crownRotation, 0, 0]}>
-        <PorcelainCrown position={[0, 0, 0]} />
-      </group>
+      <PorcelainCrown position={[0, crownY, 0]} />
+      
+      {/* Annotation circles - only show when assembled */}
+      {isAssembled && (
+        <>
+          <AnnotationCircle 
+            position={[-0.5, 1.3, 0.3]} 
+            label="Tecnologia de Impressão 3D" 
+            side="left" 
+          />
+          <AnnotationCircle 
+            position={[0.45, 1.5, 0.2]} 
+            label="Superfície Multinível" 
+            side="right" 
+          />
+          <AnnotationCircle 
+            position={[0, -1.2, 0.25]} 
+            label="Materiais Hipoalergênicos" 
+            side="right" 
+          />
+        </>
+      )}
     </group>
   );
 }
 
-// Premium Reflective Surface
-function ReflectiveFloor() {
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.5, 0]} receiveShadow>
-      <planeGeometry args={[25, 25]} />
-      <MeshReflectorMaterial
-        blur={[400, 200]}
-        resolution={2048}
-        mixBlur={1}
-        mixStrength={80}
-        roughness={0.95}
-        depthScale={1.5}
-        minDepthThreshold={0.3}
-        maxDepthThreshold={1.5}
-        color="#030508"
-        metalness={0.6}
-        mirror={0.7}
-      />
-    </mesh>
-  );
-}
-
-// Professional Dental Photography Lighting
-function StudioLighting() {
+// Blue Studio Lighting
+function BlueLighting() {
   return (
     <>
-      {/* Main key light - soft box simulation */}
+      {/* Main key light - cool white */}
       <spotLight
-        position={[4, 10, 6]}
-        angle={0.35}
-        penumbra={1}
-        intensity={3}
-        color="#fff8f0"
-        castShadow
-        shadow-mapSize={[4096, 4096]}
-        shadow-bias={-0.00005}
-        shadow-radius={8}
-      />
-      
-      {/* Secondary key - opposite side */}
-      <spotLight
-        position={[-4, 8, 4]}
+        position={[5, 8, 5]}
         angle={0.4}
         penumbra={1}
-        intensity={1.5}
-        color="#f5f0ff"
+        intensity={2.5}
+        color="#e8f0ff"
         castShadow
         shadow-mapSize={[2048, 2048]}
       />
       
-      {/* Fill light - warm tone for gold */}
+      {/* Blue rim light from behind */}
       <spotLight
-        position={[-6, 4, -4]}
-        angle={0.6}
+        position={[-3, 4, -5]}
+        angle={0.5}
         penumbra={1}
-        intensity={1.2}
-        color="#ffd89e"
+        intensity={3}
+        color="#4080ff"
       />
       
-      {/* Rim/hair light - defines edges */}
-      <spotLight
-        position={[0, 6, -10]}
-        angle={0.3}
-        penumbra={0.8}
-        intensity={2}
-        color="#e0e8f0"
-      />
-      
-      {/* Bottom fill - subtle uplighting */}
+      {/* Blue side light */}
       <pointLight
-        position={[0, -2, 3]}
-        intensity={0.3}
-        color="#b8d4f0"
+        position={[4, 0, 3]}
+        intensity={1}
+        color="#6090ff"
       />
       
-      {/* Ambient - very subtle */}
-      <ambientLight intensity={0.08} color="#e8f0ff" />
+      {/* Bottom blue fill */}
+      <pointLight
+        position={[0, -3, 2]}
+        intensity={0.8}
+        color="#3070d0"
+      />
+      
+      {/* Ambient - blue tinted */}
+      <ambientLight intensity={0.15} color="#4060a0" />
     </>
   );
 }
 
-// Custom Environment with Lightformers for studio look
-function StudioEnvironment() {
+// Custom Blue Environment
+function BlueEnvironment() {
   return (
-    <Environment resolution={512}>
-      {/* Main soft box */}
-      <Lightformer
-        form="rect"
-        intensity={2}
-        position={[5, 5, -3]}
-        scale={[5, 5, 1]}
-        rotation-y={Math.PI / 2}
-        color="#ffffff"
-      />
-      {/* Secondary soft box */}
+    <Environment resolution={256}>
+      {/* Blue soft boxes */}
       <Lightformer
         form="rect"
         intensity={1.5}
-        position={[-5, 3, -2]}
-        scale={[4, 4, 1]}
-        rotation-y={-Math.PI / 2}
-        color="#fff5e6"
+        position={[5, 5, -3]}
+        scale={[6, 6, 1]}
+        rotation-y={Math.PI / 2}
+        color="#80a0ff"
       />
-      {/* Top light */}
+      <Lightformer
+        form="rect"
+        intensity={2}
+        position={[-5, 3, -2]}
+        scale={[5, 5, 1]}
+        rotation-y={-Math.PI / 2}
+        color="#4080ff"
+      />
       <Lightformer
         form="ring"
-        intensity={1}
-        position={[0, 8, 0]}
+        intensity={1.2}
+        position={[0, 6, 0]}
         scale={[8, 8, 1]}
         rotation-x={-Math.PI / 2}
-        color="#f0f5ff"
+        color="#6090ff"
       />
-      {/* Back rim */}
+      {/* Bottom glow */}
       <Lightformer
         form="rect"
         intensity={0.8}
-        position={[0, 2, -8]}
-        scale={[10, 3, 1]}
-        color="#d0e0f0"
+        position={[0, -4, 2]}
+        scale={[12, 4, 1]}
+        rotation-x={Math.PI / 2}
+        color="#2050a0"
       />
     </Environment>
   );
@@ -643,43 +433,34 @@ interface ImplantScene3DProps {
 export default function ImplantScene3D({ scrollProgress }: ImplantScene3DProps) {
   return (
     <Canvas
-      shadows="soft"
-      camera={{ position: [0, 0.5, 5.5], fov: 32 }}
+      shadows
+      camera={{ position: [0, 0, 5], fov: 35 }}
       gl={{ 
         antialias: true, 
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.1,
-        powerPreference: "high-performance",
+        toneMappingExposure: 1.2,
       }}
       dpr={[1, 2]}
-      style={{ background: 'transparent' }}
+      style={{ background: 'linear-gradient(180deg, #0a1628 0%, #0d2040 50%, #1a3560 100%)' }}
     >
-      <color attach="background" args={['#020406']} />
+      {/* Dark blue gradient background */}
+      <color attach="background" args={['#0a1628']} />
       
-      <StudioLighting />
+      {/* Grid lines in background */}
+      <GridBackground />
       
-      <StudioEnvironment />
+      <BlueLighting />
+      
+      <BlueEnvironment />
       
       <Float
-        speed={1.2}
-        rotationIntensity={0.08}
-        floatIntensity={0.2}
-        floatingRange={[-0.03, 0.03]}
+        speed={1}
+        rotationIntensity={0.05}
+        floatIntensity={0.15}
+        floatingRange={[-0.02, 0.02]}
       >
         <ImplantAssembly3D scrollProgress={scrollProgress} />
       </Float>
-      
-      {/* Contact shadows for grounding */}
-      <ContactShadows
-        position={[0, -3.48, 0]}
-        opacity={0.6}
-        scale={12}
-        blur={2.5}
-        far={4}
-        color="#000510"
-      />
-      
-      <ReflectiveFloor />
     </Canvas>
   );
 }

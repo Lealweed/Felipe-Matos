@@ -24,7 +24,7 @@ function ImplantAssembly() {
   const glowOpacity = useTransform(scrollYProgress, [0.9, 1], [0, 1]);
 
   return (
-    <section ref={containerRef} className="relative bg-[#050b14] text-white">
+    <section ref={containerRef} className="relative bg-[#0a1628] text-white">
       {/* Sticky Visualizer */}
       <div className="sticky top-0 h-screen w-full flex flex-col md:flex-row overflow-hidden">
         {/* Left side: Empty space for text to scroll over (on desktop) */}
@@ -32,18 +32,18 @@ function ImplantAssembly() {
 
         {/* Right side: The 3D Implant Assembly */}
         <div className="w-full md:w-1/2 h-full flex items-center justify-center relative">
-           {/* Studio Lighting Background */}
-           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-brand-gold/10 via-[#050b14] to-[#050b14]"></div>
+           {/* Blue gradient background to match 3D scene */}
+           <div className="absolute inset-0 bg-gradient-to-b from-[#0a1628] via-[#0d2040] to-[#1a3560]"></div>
 
            {/* 3D Canvas */}
            <div className="absolute inset-0 z-10">
              <ImplantScene3D scrollProgress={scrollProgress} />
            </div>
            
-           {/* Glow Effect on Completion */}
+           {/* Blue glow effect on completion */}
            <motion.div 
              style={{ opacity: glowOpacity }} 
-             className="absolute w-[200px] h-[200px] bg-brand-gold/30 blur-[80px] rounded-full z-0 pointer-events-none"
+             className="absolute w-[250px] h-[250px] bg-blue-500/25 blur-[100px] rounded-full z-0 pointer-events-none"
            />
         </div>
       </div>
@@ -51,31 +51,31 @@ function ImplantAssembly() {
       {/* Scrolling Text Content */}
       <div className="relative z-20 w-full md:w-1/2 -mt-[100vh]">
         <div className="h-screen flex items-center px-6 md:px-24">
-          <div className="bg-[#050b14]/70 backdrop-blur-xl p-8 rounded-2xl border border-white/10 shadow-2xl max-w-md">
-            <span className="text-xs font-medium tracking-widest uppercase text-brand-gold/70 mb-2 block">Etapa 01</span>
-            <h3 className="text-brand-gold font-serif text-3xl md:text-4xl mb-4">O Alicerce</h3>
-            <p className="text-gray-300 text-lg font-light leading-relaxed">O implante de titânio atua como a raiz artificial, integrando-se perfeitamente ao osso com máxima estabilidade e biocompatibilidade.</p>
+          <div className="bg-[#0d1f38]/80 backdrop-blur-xl p-8 rounded-2xl border border-blue-400/20 shadow-2xl max-w-md">
+            <span className="text-xs font-medium tracking-widest uppercase text-blue-400/80 mb-2 block">Etapa 01</span>
+            <h3 className="text-white font-serif text-3xl md:text-4xl mb-4">O Alicerce</h3>
+            <p className="text-blue-100/70 text-lg font-light leading-relaxed">O implante de titânio atua como a raiz artificial, integrando-se perfeitamente ao osso com máxima estabilidade e biocompatibilidade.</p>
           </div>
         </div>
         <div className="h-screen flex items-center px-6 md:px-24">
-          <div className="bg-[#050b14]/70 backdrop-blur-xl p-8 rounded-2xl border border-white/10 shadow-2xl max-w-md">
-            <span className="text-xs font-medium tracking-widest uppercase text-brand-gold/70 mb-2 block">Etapa 02</span>
-            <h3 className="text-brand-gold font-serif text-3xl md:text-4xl mb-4">A Conexão</h3>
-            <p className="text-gray-300 text-lg font-light leading-relaxed">O pilar protético (abutment) em liga de ouro ou titânio é a peça de precisão que conecta o implante à coroa, garantindo vedação antibacteriana perfeita.</p>
+          <div className="bg-[#0d1f38]/80 backdrop-blur-xl p-8 rounded-2xl border border-blue-400/20 shadow-2xl max-w-md">
+            <span className="text-xs font-medium tracking-widest uppercase text-blue-400/80 mb-2 block">Etapa 02</span>
+            <h3 className="text-white font-serif text-3xl md:text-4xl mb-4">A Conexão</h3>
+            <p className="text-blue-100/70 text-lg font-light leading-relaxed">O pilar protético (abutment) em liga de titânio é a peça de precisão que conecta o implante à coroa, garantindo vedação antibacteriana perfeita.</p>
           </div>
         </div>
         <div className="h-screen flex items-center px-6 md:px-24">
-          <div className="bg-[#050b14]/70 backdrop-blur-xl p-8 rounded-2xl border border-white/10 shadow-2xl max-w-md">
-            <span className="text-xs font-medium tracking-widest uppercase text-brand-gold/70 mb-2 block">Etapa 03</span>
-            <h3 className="text-brand-gold font-serif text-3xl md:text-4xl mb-4">A Fixação</h3>
-            <p className="text-gray-300 text-lg font-light leading-relaxed">Um micro-parafuso de alta resistência trava todo o sistema, impedindo qualquer movimentação e garantindo segurança absoluta na mastigação.</p>
+          <div className="bg-[#0d1f38]/80 backdrop-blur-xl p-8 rounded-2xl border border-blue-400/20 shadow-2xl max-w-md">
+            <span className="text-xs font-medium tracking-widest uppercase text-blue-400/80 mb-2 block">Etapa 03</span>
+            <h3 className="text-white font-serif text-3xl md:text-4xl mb-4">A Coroa</h3>
+            <p className="text-blue-100/70 text-lg font-light leading-relaxed">A coroa em porcelana pura, desenhada digitalmente em 3D, devolve a estética, a cor e a função idênticas a um dente natural saudável.</p>
           </div>
         </div>
         <div className="h-screen flex items-center px-6 md:px-24">
-          <div className="bg-[#050b14]/70 backdrop-blur-xl p-8 rounded-2xl border border-white/10 shadow-2xl max-w-md">
-            <span className="text-xs font-medium tracking-widest uppercase text-brand-gold/70 mb-2 block">Etapa 04</span>
-            <h3 className="text-brand-gold font-serif text-3xl md:text-4xl mb-4">A Perfeição</h3>
-            <p className="text-gray-300 text-lg font-light leading-relaxed">A coroa em porcelana pura, desenhada digitalmente em 3D, devolve a estética, a cor e a função idênticas a um dente natural saudável.</p>
+          <div className="bg-[#0d1f38]/80 backdrop-blur-xl p-8 rounded-2xl border border-blue-400/20 shadow-2xl max-w-md">
+            <span className="text-xs font-medium tracking-widest uppercase text-blue-400/80 mb-2 block">Completo</span>
+            <h3 className="text-white font-serif text-3xl md:text-4xl mb-4">Tecnologia Avançada</h3>
+            <p className="text-blue-100/70 text-lg font-light leading-relaxed">Impressão 3D, superfície multinível e materiais hipoalergênicos garantem a perfeita integração e durabilidade do seu novo sorriso.</p>
           </div>
         </div>
       </div>
