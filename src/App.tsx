@@ -99,12 +99,31 @@ export default function App() {
             className="relative"
           >
             <div className="absolute inset-0 bg-brand-gold/10 translate-x-4 translate-y-4 rounded-sm -z-10"></div>
-            <img
-              src={heroMedia?.url ?? "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?q=80&w=1600&auto=format&fit=crop"}
-              alt={heroMedia?.title ?? "Paciente sorrindo com confiança"}
-              className="w-full h-[500px] md:h-[600px] object-cover rounded-sm shadow-2xl"
-              referrerPolicy="no-referrer"
-            />
+            {heroMedia?.type === 'video' ? (
+              <video
+                src={heroMedia.url}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-[500px] md:h-[600px] object-cover rounded-sm shadow-2xl"
+              />
+            ) : heroMedia?.type === 'image' ? (
+              <img
+                src={heroMedia.url}
+                alt={heroMedia.title}
+                className="w-full h-[500px] md:h-[600px] object-cover rounded-sm shadow-2xl"
+              />
+            ) : (
+              <video
+                src="/hero.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-[500px] md:h-[600px] object-cover rounded-sm shadow-2xl"
+              />
+            )}
             
             {/* Floating Badge */}
             <motion.div 
@@ -149,19 +168,19 @@ export default function App() {
                 title: "Implantes Dentários",
                 subtitle: "Carga Imediata",
                 desc: "Recupere seu sorriso em tempo recorde. Utilizamos implantes suíços de alta tecnologia para resultados seguros, duradouros e estéticos.",
-                img: "https://images.unsplash.com/photo-1598256989800-fea5f6c810fd?q=80&w=800&auto=format&fit=crop"
+                img: "https://images.pexels.com/photos/3845767/pexels-photo-3845767.jpeg?auto=compress&cs=tinysrgb&w=800"
               },
               {
                 title: "Protocolo Fixo",
                 subtitle: "Reabilitação Total",
                 desc: "A solução definitiva para quem perdeu todos os dentes. Dentes fixos sobre implantes que devolvem 100% da sua força mastigatória.",
-                img: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=800&auto=format&fit=crop"
+                img: "https://images.pexels.com/photos/3779709/pexels-photo-3779709.jpeg?auto=compress&cs=tinysrgb&w=800"
               },
               {
                 title: "Estética Dental",
                 subtitle: "Lentes de Contato",
                 desc: "Facetas ultrafinas de porcelana desenhadas digitalmente para corrigir cor, formato e alinhamento, criando um sorriso harmonioso.",
-                img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?q=80&w=800&auto=format&fit=crop"
+                img: "https://images.pexels.com/photos/3881449/pexels-photo-3881449.jpeg?auto=compress&cs=tinysrgb&w=800"
               }
             ].map((spec, idx) => (
               <motion.div 
@@ -178,7 +197,6 @@ export default function App() {
                     src={specialtiesMedia.find(m => m.specialty_index === idx)?.url ?? spec.img} 
                     alt={spec.title} 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    referrerPolicy="no-referrer"
                   />
                 </div>
                 <h3 className="text-xl font-serif font-medium text-brand-navy mb-1">{spec.title}</h3>
@@ -251,7 +269,7 @@ export default function App() {
                 <img 
                   src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=1000&auto=format&fit=crop" 
                   alt="Clínica moderna" 
-                  className="w-full h-[400px] md:h-[600px] object-cover rounded-sm grayscale hover:grayscale-0 transition-all duration-700"
+                  className="w-full h-[400px] md:h-[600px] object-cover rounded-sm transition-all duration-700"
                   referrerPolicy="no-referrer"
                 />
               </div>
